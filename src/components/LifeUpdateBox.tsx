@@ -25,9 +25,9 @@ const SCENARIO_ICONS: Record<ScenarioId, typeof Briefcase> = {
 };
 
 const SCENARIO_ACCENTS: Record<ScenarioId, string> = {
-  'part-time-job': 'bg-amber-50 text-amber-700 border-amber-200/80',
-  'switch-uiux': 'bg-violet-50 text-violet-700 border-violet-200/80',
-  'finished-react': 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+  'part-time-job': 'bg-[#FFFBEB] text-[#D97706] border-[#FCD34D]',
+  'switch-uiux': 'bg-[#F5F3FF] text-[#7C3AED] border-[#C4B5FD]',
+  'finished-react': 'bg-[#ECFDF5] text-[#16A34A] border-[#86EFAC]',
 };
 
 export function LifeUpdateBox({
@@ -44,7 +44,7 @@ export function LifeUpdateBox({
     const trimmed = note.trim();
     if (!trimmed) {
       setError(
-        'Please enter a life update or choose one of the sample scenarios above.',
+        'Please enter a life update or choose one of the quick scenarios above.',
       );
       return;
     }
@@ -61,24 +61,22 @@ export function LifeUpdateBox({
   return (
     <section
       aria-label="Simulate a life update"
-      className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6"
+      className="study-card rounded-[22px] p-5 sm:p-6"
     >
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900 sm:text-lg">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-              <Zap className="h-4 w-4" />
-            </span>
-            Simulate a Life Update
-          </h2>
-          <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-            Pick a scenario or describe what changed — EduLens adapts your next 3 steps while keeping pinned steps locked.
-          </p>
-        </div>
+      <div>
+        <h2 className="flex items-center gap-2.5 font-display text-lg font-black text-[#1C1917]">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#EEF2FF] text-[#4F46E5]">
+            <Zap className="h-4 w-4" />
+          </span>
+          Life happened? Let&apos;s adjust your plan.
+        </h2>
+        <p className="mt-1 text-xs text-[#57534E] sm:text-sm">
+          Pick a quick scenario or type what changed — pinned steps always stay locked.
+        </p>
       </div>
 
-      {/* 3 One-Click Scenarios */}
-      <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+      {/* 3 Tactile One-Click Scenarios */}
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {SAMPLE_SCENARIOS.map((scenario) => {
           const Icon = SCENARIO_ICONS[scenario.id];
           const isSelected = activeScenarioId === scenario.id;
@@ -88,22 +86,22 @@ export function LifeUpdateBox({
               type="button"
               disabled={isUpdating}
               onClick={() => handleScenarioClick(scenario.id)}
-              className={`group flex items-start gap-3 rounded-xl border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60 ${
+              className={`group flex items-center gap-3 rounded-2xl border-2 p-3.5 text-left transition duration-150 hover:-translate-y-0.5 active:translate-y-[1.5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 ${
                 isSelected
-                  ? 'border-indigo-400 bg-indigo-50/50 ring-1 ring-indigo-200'
-                  : 'border-slate-200 bg-slate-50/60 hover:border-indigo-300 hover:bg-indigo-50/30'
+                  ? 'border-[#4F46E5] bg-[#EEF2FF]/70 shadow-[0_3px_0_#C7D2FE]'
+                  : 'border-[#E8E2D9] bg-[#FAF8F5] shadow-[0_3px_0_#E8E2D9] hover:border-[#C7D2FE] hover:bg-[#EEF2FF]/40'
               }`}
             >
               <span
-                className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${SCENARIO_ACCENTS[scenario.id]}`}
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-[1.5px] ${SCENARIO_ACCENTS[scenario.id]}`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4.5 w-4.5" />
               </span>
               <span className="min-w-0">
-                <span className="block font-display text-xs font-bold text-slate-900 sm:text-[13px]">
+                <span className="block font-display text-[13px] font-extrabold leading-snug text-[#1C1917]">
                   {scenario.label}
                 </span>
-                <span className="mt-0.5 block text-[11px] font-medium text-slate-500">
+                <span className="mt-0.5 block text-[11px] font-medium text-[#78716C]">
                   {scenario.shortHint}
                 </span>
               </span>
@@ -117,7 +115,7 @@ export function LifeUpdateBox({
         <label htmlFor="life-update-input" className="sr-only">
           Describe a custom life update
         </label>
-        <div className="flex flex-col gap-2.5 sm:flex-row">
+        <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
             <input
               id="life-update-input"
@@ -131,17 +129,17 @@ export function LifeUpdateBox({
                 setNote(e.target.value);
                 if (error) setError(null);
               }}
-              className={`w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-50 ${
+              className={`w-full rounded-[14px] border-2 bg-[#FAF8F5] px-4 py-3 text-sm text-[#1C1917] placeholder:text-[#78716C] transition focus:bg-white focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-70 ${
                 error
-                  ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
-                  : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-100'
+                  ? 'border-[#FB7185] focus:border-[#E11D48] focus:ring-[#FFE4E6]'
+                  : 'border-[#E8E2D9] focus:border-[#4F46E5] focus:ring-[#EEF2FF]'
               }`}
             />
           </div>
           <button
             type="submit"
             disabled={isUpdating}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-indigo-400"
+            className="tactile-btn-primary inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-3 font-display text-sm font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-75"
           >
             {isUpdating ? (
               <>
@@ -161,7 +159,7 @@ export function LifeUpdateBox({
           <p
             id="life-update-error"
             role="alert"
-            className="mt-2 flex items-center gap-1.5 text-xs font-medium text-rose-600"
+            className="mt-2.5 flex items-center gap-1.5 text-xs font-semibold text-[#E11D48]"
           >
             <AlertCircle className="h-3.5 w-3.5 shrink-0" />
             {error}

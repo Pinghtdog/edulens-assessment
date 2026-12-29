@@ -29,22 +29,22 @@ const STATUS_STYLES: Record<
   { badge: string; icon: typeof Pin; label: string }
 > = {
   Pinned: {
-    badge: 'border-amber-200 bg-amber-50 text-amber-800',
+    badge: 'border-[#FCD34D] bg-[#FFFBEB] text-[#92400E]',
     icon: Lock,
     label: 'Pinned',
   },
   New: {
-    badge: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+    badge: 'border-[#86EFAC] bg-[#ECFDF5] text-[#166534]',
     icon: Sparkles,
     label: 'New',
   },
   Kept: {
-    badge: 'border-slate-200 bg-slate-100 text-slate-700',
+    badge: 'border-[#E8E2D9] bg-[#F3EFE8] text-[#57534E]',
     icon: CheckCircle2,
     label: 'Kept',
   },
   Replaced: {
-    badge: 'border-rose-200 bg-rose-50 text-rose-700',
+    badge: 'border-[#FECDD3] bg-[#FFF1F2] text-[#9F1239]',
     icon: ArrowLeftRight,
     label: 'Replaced',
   },
@@ -66,45 +66,55 @@ export function StepCard({
   const statusMeta = STATUS_STYLES[status];
   const StatusIcon = statusMeta.icon;
 
-  let containerClass = 'border-slate-200 bg-white shadow-xs hover:border-slate-300';
+  let containerClass =
+    'border-2 border-[#E8E2D9] bg-white shadow-[0_3px_0_#E8E2D9] hover:border-[#D6CDC0]';
   if (isReplaced) {
-    containerClass = 'border-dashed border-rose-200/90 bg-slate-50/80 opacity-75';
+    containerClass =
+      'border-2 border-dashed border-[#FECDD3] bg-[#F3EFE8] opacity-80';
   } else if (variant === 'previous-kept') {
-    containerClass = 'border-slate-200/80 bg-slate-50/60';
+    containerClass = 'border-[1.5px] border-[#E8E2D9] bg-[#F3EFE8]';
   } else if (isPinned) {
-    containerClass = 'border-amber-300 bg-amber-50/25 shadow-xs ring-1 ring-amber-100';
+    containerClass =
+      'border-2 border-[#FCD34D] bg-[#FFFBEB] shadow-[0_3px_0_#FDE68A]';
   } else if (status === 'New') {
-    containerClass = 'border-emerald-300 bg-emerald-50/20 shadow-xs ring-1 ring-emerald-100';
+    containerClass =
+      'border-2 border-[#86EFAC] bg-[#ECFDF5] shadow-[0_3px_0_#BBF7D0]';
   }
 
   return (
     <article
-      className={`flex h-full flex-col justify-between rounded-xl border transition-all duration-200 ${
+      className={`flex h-full flex-col justify-between rounded-[20px] transition-all duration-200 ${
         compact ? 'p-3.5' : 'p-4 sm:p-5'
       } ${containerClass}`}
     >
-      <div className="space-y-2.5">
+      <div className="space-y-3">
         {/* Top Metadata Row */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-slate-100 px-1.5 font-display text-[11px] font-bold tabular-nums text-slate-600">
-              0{slotIndex + 1}
+          <div className="flex items-center gap-1.5">
+            <span className="inline-flex h-6 items-center justify-center rounded-full bg-white/90 px-2.5 font-display text-[11px] font-extrabold tabular-nums text-[#57534E] border border-[#E8E2D9]">
+              {compact ? `0${slotIndex + 1}` : `Step 0${slotIndex + 1}`}
             </span>
             <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${statusMeta.badge}`}
+              className={`inline-flex items-center gap-1 rounded-full border-[1.5px] px-2.5 py-0.5 font-display text-[11px] font-extrabold ${statusMeta.badge}`}
             >
               <StatusIcon className="h-3 w-3" />
               {statusMeta.label}
             </span>
             {step.isAsyncMicro && !isReplaced && (
-              <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-700">
+              <span className="rounded-full bg-[#F5F3FF] px-2 py-0.5 font-display text-[11px] font-extrabold text-[#6D28D9]">
                 Async
               </span>
             )}
           </div>
 
-          <span className="inline-flex items-center gap-1 rounded-md bg-slate-100/90 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-700">
-            <Clock className="h-3.5 w-3.5 text-slate-500" />
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-display text-[11px] font-extrabold tabular-nums ${
+              isReplaced
+                ? 'bg-white/80 text-[#78716C]'
+                : 'bg-[#F3EFE8] text-[#1C1917]'
+            }`}
+          >
+            <Clock className="h-3 w-3 text-[#78716C]" />
             {step.estimatedHours} {step.estimatedHours === 1 ? 'hr' : 'hrs'}
           </span>
         </div>
@@ -112,8 +122,10 @@ export function StepCard({
         {/* Title & Description */}
         <div>
           <h3
-            className={`font-display text-sm font-bold leading-snug sm:text-[15px] ${
-              isReplaced ? 'text-slate-500 line-through decoration-rose-400/80' : 'text-slate-900'
+            className={`font-display text-[15px] font-extrabold leading-snug sm:text-base ${
+              isReplaced
+                ? 'text-[#78716C] line-through decoration-[#E11D48]/70 decoration-2'
+                : 'text-[#1C1917]'
             }`}
           >
             {step.title}
@@ -121,7 +133,7 @@ export function StepCard({
           {!compact && (
             <p
               className={`mt-1 text-xs leading-relaxed sm:text-[13px] ${
-                isReplaced ? 'text-slate-400' : 'text-slate-600'
+                isReplaced ? 'text-[#78716C]' : 'text-[#57534E]'
               }`}
             >
               {step.description}
@@ -132,15 +144,21 @@ export function StepCard({
         {/* Category & Difficulty Pills */}
         <div className="flex flex-wrap items-center gap-1.5">
           <span
-            className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${
+            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
               isReplaced
-                ? 'bg-slate-100 text-slate-400'
-                : 'bg-indigo-50 text-indigo-700'
+                ? 'bg-white/70 text-[#78716C]'
+                : 'bg-[#EEF2FF] text-[#4F46E5]'
             }`}
           >
             {step.category}
           </span>
-          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium capitalize text-slate-500">
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize ${
+              isReplaced
+                ? 'bg-white/60 text-[#78716C]'
+                : 'bg-white/80 text-[#78716C] border border-[#E8E2D9]/80'
+            }`}
+          >
             {step.difficulty}
           </span>
         </div>
@@ -148,21 +166,21 @@ export function StepCard({
         {/* 1-Line Reason Banner */}
         {reason && !isReadOnlyPrevious && (
           <div
-            className={`flex items-start gap-2 rounded-lg px-2.5 py-2 text-xs leading-snug ${
+            className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-xs font-semibold leading-snug ${
               isPinned
-                ? 'bg-amber-50 text-amber-900 border border-amber-200/70'
+                ? 'border-[#FCD34D] bg-white text-[#92400E]'
                 : status === 'New'
-                  ? 'bg-emerald-50 text-emerald-900 border border-emerald-200/70'
-                  : 'bg-slate-100/90 text-slate-700 border border-slate-200/80'
+                  ? 'border-[#86EFAC] bg-white text-[#166534]'
+                  : 'border-[#E8E2D9] bg-[#FAF8F5] text-[#57534E]'
             }`}
           >
             <Sparkles
               className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
                 isPinned
-                  ? 'text-amber-600'
+                  ? 'text-[#D97706]'
                   : status === 'New'
-                    ? 'text-emerald-600'
-                    : 'text-slate-500'
+                    ? 'text-[#16A34A]'
+                    : 'text-[#78716C]'
               }`}
             />
             <span>{reason}</span>
@@ -170,17 +188,25 @@ export function StepCard({
         )}
       </div>
 
-      {/* Interactive Controls */}
+      {/* Tactile Interactive Controls */}
       {!isReadOnlyPrevious && onTogglePin && onSkip && (
-        <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+        <div
+          className={`mt-4 flex items-center justify-between gap-2 border-t-[1.5px] pt-3 ${
+            isPinned
+              ? 'border-[#FDE68A]'
+              : status === 'New'
+                ? 'border-[#BBF7D0]'
+                : 'border-[#F3EFE8]'
+          }`}
+        >
           <button
             type="button"
             aria-pressed={isPinned}
             onClick={() => onTogglePin(step.id)}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+            className={`inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] px-3 py-1.5 font-display text-xs font-extrabold transition active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] ${
               isPinned
-                ? 'border border-amber-300 bg-amber-100/80 text-amber-900 hover:bg-amber-100'
-                : 'border border-slate-200 bg-white text-slate-700 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800'
+                ? 'border-[#FCD34D] bg-white text-[#92400E] shadow-[0_2px_0_#FCD34D] hover:bg-[#FEF3C7]'
+                : 'border-[#E8E2D9] bg-white text-[#57534E] shadow-[0_2px_0_#E8E2D9] hover:border-[#FCD34D] hover:bg-[#FFFBEB] hover:text-[#92400E]'
             }`}
           >
             {isPinned ? (
@@ -201,7 +227,7 @@ export function StepCard({
             disabled={isPinned}
             title={isPinned ? 'Unpin step to skip' : 'Swap for a backup suggestion'}
             onClick={() => onSkip(step.id)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-slate-200 disabled:hover:bg-white disabled:hover:text-slate-600"
+            className="inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-[#E8E2D9] bg-white px-3 py-1.5 font-display text-xs font-extrabold text-[#57534E] shadow-[0_2px_0_#E8E2D9] transition hover:border-[#D6CDC0] hover:bg-[#FAF8F5] hover:text-[#1C1917] active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none disabled:hover:border-[#E8E2D9] disabled:hover:bg-white disabled:hover:text-[#57534E] disabled:active:translate-y-0"
           >
             <SkipForward className="h-3.5 w-3.5" />
             Skip

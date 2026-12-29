@@ -42,25 +42,22 @@ function RoadmapSkeleton({ showDiffLayout }: { showDiffLayout: boolean }) {
         aria-label="Adapting your roadmap"
         className="space-y-4"
       >
-        <div className="h-24 rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="skeleton-shimmer h-4 w-40 rounded-md" />
-          <div className="skeleton-shimmer mt-3 h-5 w-3/4 rounded-md" />
+        <div className="study-card h-24 rounded-[22px] p-5">
+          <div className="skeleton-shimmer h-4 w-40 rounded-full" />
+          <div className="skeleton-shimmer mt-3 h-5 w-3/4 rounded-full" />
         </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {[0, 1, 2].map((i) => (
-            <div
-              key={`skel-pair-${i}`}
-              className="contents"
-            >
-              <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+            <div key={`skel-pair-${i}`} className="contents">
+              <div className="study-card space-y-3 rounded-[20px] p-5">
                 <div className="skeleton-shimmer h-5 w-24 rounded-full" />
-                <div className="skeleton-shimmer h-5 w-4/5 rounded-md" />
-                <div className="skeleton-shimmer h-4 w-full rounded-md" />
+                <div className="skeleton-shimmer h-5 w-4/5 rounded-full" />
+                <div className="skeleton-shimmer h-4 w-full rounded-full" />
               </div>
-              <div className="hidden lg:block rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+              <div className="study-card hidden space-y-3 rounded-[20px] p-5 lg:block">
                 <div className="skeleton-shimmer h-5 w-24 rounded-full" />
-                <div className="skeleton-shimmer h-5 w-4/5 rounded-md" />
-                <div className="skeleton-shimmer h-4 w-full rounded-md" />
+                <div className="skeleton-shimmer h-5 w-4/5 rounded-full" />
+                <div className="skeleton-shimmer h-4 w-full rounded-full" />
               </div>
             </div>
           ))}
@@ -77,17 +74,14 @@ function RoadmapSkeleton({ showDiffLayout }: { showDiffLayout: boolean }) {
       className="grid grid-cols-1 gap-4 md:grid-cols-3"
     >
       {[0, 1, 2].map((i) => (
-        <div
-          key={`skel-${i}`}
-          className="rounded-xl border border-slate-200 bg-white p-5 space-y-3"
-        >
+        <div key={`skel-${i}`} className="study-card space-y-3 rounded-[20px] p-5">
           <div className="flex items-center justify-between">
             <div className="skeleton-shimmer h-5 w-20 rounded-full" />
-            <div className="skeleton-shimmer h-5 w-12 rounded-md" />
+            <div className="skeleton-shimmer h-5 w-12 rounded-full" />
           </div>
-          <div className="skeleton-shimmer h-5 w-4/5 rounded-md" />
-          <div className="skeleton-shimmer h-4 w-full rounded-md" />
-          <div className="skeleton-shimmer h-4 w-2/3 rounded-md" />
+          <div className="skeleton-shimmer h-5 w-4/5 rounded-full" />
+          <div className="skeleton-shimmer h-4 w-full rounded-full" />
+          <div className="skeleton-shimmer h-4 w-2/3 rounded-full" />
         </div>
       ))}
     </div>
@@ -96,7 +90,9 @@ function RoadmapSkeleton({ showDiffLayout }: { showDiffLayout: boolean }) {
 
 export default function App() {
   const [profile, setProfile] = useState<StudentProfile>(INITIAL_PROFILE);
-  const [draftWeeklyHours, setDraftWeeklyHours] = useState<number>(INITIAL_PROFILE.weeklyHours);
+  const [draftWeeklyHours, setDraftWeeklyHours] = useState<number>(
+    INITIAL_PROFILE.weeklyHours,
+  );
   const [currentSteps, setCurrentSteps] = useState<PlanStep[]>(INITIAL_STEPS);
   const [previousSteps, setPreviousSteps] = useState<PlanStep[] | null>(null);
   const [diffEntries, setDiffEntries] = useState<DiffEntry[] | null>(null);
@@ -118,6 +114,7 @@ export default function App() {
   }, []);
 
   const totalPlannedHours = sumStepHours(currentSteps);
+  const isOverBudget = totalPlannedHours > draftWeeklyHours;
   const hasModifications =
     diffEntries !== null ||
     pinnedIds.length > 0 ||
@@ -138,7 +135,6 @@ export default function App() {
     setSkipNotice(null);
     setIsUpdating(true);
 
-    // Snapshot latest state synchronously inside callback so rapid triggers stay consistent.
     const snapshotProfile = profile;
     const snapshotSteps = currentSteps;
     const snapshotPinned = pinnedIds;
@@ -213,21 +209,21 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <div className="min-h-screen bg-[#FAF8F5] text-[#1C1917]">
+      {/* Warm Tactile Top Navigation Bar */}
+      <header className="sticky top-0 z-20 border-b-2 border-[#E8E2D9] bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
             <div
               aria-hidden="true"
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 shadow-xs"
+              className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-[#4F46E5] shadow-[0_3px_0_#3730A3]"
             >
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
                 className="h-4.5 w-4.5 text-white"
                 stroke="currentColor"
-                strokeWidth="2.4"
+                strokeWidth="2.6"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
@@ -235,30 +231,45 @@ export default function App() {
                 <path d="M16 16l4 4" />
               </svg>
             </div>
-            <div>
-              <span className="font-display text-base font-extrabold tracking-tight text-slate-900">
+            <div className="flex items-center gap-2">
+              <span className="font-display text-xl font-black tracking-tight text-[#1C1917]">
                 EduLens
               </span>
-              <span className="ml-2 hidden rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500 sm:inline-block">
-                Adaptive Roadmap Prototype
+              <span className="hidden rounded-full bg-[#EEF2FF] px-2.5 py-0.5 font-display text-[11px] font-extrabold text-[#4F46E5] sm:inline-block">
+                Study Roadmap
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold tabular-nums text-slate-700 sm:inline-flex">
-              <Clock className="h-3.5 w-3.5 text-indigo-600" />
-              {totalPlannedHours} / {draftWeeklyHours} hrs planned
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border-[1.5px] px-3 py-1 font-display text-xs font-extrabold tabular-nums ${
+                isOverBudget
+                  ? 'border-[#FCD34D] bg-[#FFFBEB] text-[#92400E]'
+                  : 'border-[#86EFAC] bg-[#ECFDF5] text-[#166534]'
+              }`}
+            >
+              <Clock
+                className={`h-3.5 w-3.5 ${
+                  isOverBudget ? 'text-[#D97706]' : 'text-[#16A34A]'
+                }`}
+              />
+              <span className="hidden sm:inline">
+                {totalPlannedHours} / {draftWeeklyHours} hrs planned
+              </span>
+              <span className="sm:hidden">
+                {draftWeeklyHours} hrs/wk
+              </span>
             </span>
 
             {hasModifications && (
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                className="tactile-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-display text-xs font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset
+                <span className="hidden sm:inline">Reset</span>
               </button>
             )}
           </div>
@@ -291,17 +302,17 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/90 px-4 py-2.5 text-xs font-medium text-emerald-900 sm:text-[13px]"
+            className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[#86EFAC] bg-[#ECFDF5] px-4 py-3 text-xs font-bold text-[#166534] shadow-[0_2px_0_#BBF7D0] sm:text-[13px]"
           >
             <span className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#16A34A]" />
               {skipNotice}
             </span>
             <button
               type="button"
               aria-label="Dismiss swap notice"
               onClick={() => setSkipNotice(null)}
-              className="rounded-md p-1 text-emerald-700 hover:bg-emerald-100"
+              className="rounded-lg p-1 text-[#166534] hover:bg-[#DCFCE7]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -328,19 +339,17 @@ export default function App() {
           <section aria-label="Next 3 suggested study steps" className="space-y-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h2 className="font-display text-base font-bold text-slate-900 sm:text-lg">
+                <h2 className="font-display text-lg font-black text-[#1C1917] sm:text-xl">
                   Your Next 3 Suggested Steps
                 </h2>
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 sm:text-sm">
-                  <span className="inline-flex items-center gap-1">
-                    <Pin className="h-3.5 w-3.5 text-amber-600" />
-                    Pin steps you want to keep locked before triggering a Life Update.
-                  </span>
+                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#57534E] sm:text-sm">
+                  <Pin className="h-3.5 w-3.5 text-[#D97706]" />
+                  Pin your favorites so they stay locked when life updates happen.
                 </p>
               </div>
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold tabular-nums text-slate-700 shadow-xs">
-                <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
-                Total: {totalPlannedHours} hrs this week
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border-[1.5px] border-[#E8E2D9] bg-white px-3.5 py-1.5 font-display text-xs font-extrabold tabular-nums text-[#1C1917] shadow-[0_2px_0_#E8E2D9]">
+                <Sparkles className="h-3.5 w-3.5 text-[#4F46E5]" />
+                {totalPlannedHours} hrs this week
               </span>
             </div>
 
@@ -372,12 +381,12 @@ export default function App() {
         )}
       </main>
 
-      <footer className="mt-10 border-t border-slate-200/80 bg-white/60">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:px-6">
-          <p>
-            EduLens Frontend Engineer Intern Assessment — built with React, TypeScript &amp; Tailwind CSS.
+      <footer className="mt-10 border-t-2 border-[#E8E2D9] bg-white/70">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-[#57534E] sm:flex-row sm:px-6">
+          <p className="font-medium">
+            EduLens Frontend Engineer Intern Assessment — designed in Figma &amp; built with React, TypeScript &amp; Tailwind CSS.
           </p>
-          <p className="font-medium text-slate-400">
+          <p className="font-semibold text-[#78716C]">
             Local deterministic mock engine · No backend or paid APIs
           </p>
         </div>

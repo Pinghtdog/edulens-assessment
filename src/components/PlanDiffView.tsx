@@ -43,46 +43,48 @@ export function PlanDiffView({
 
   const newCount = diffEntries.filter((d) => d.status === 'New').length;
   const keptCount = diffEntries.filter((d) => d.status === 'Kept').length;
-  const pinnedCount = diffEntries.filter((d) => pinnedSet.has(currentSteps[d.slotIndex]?.id ?? d.updatedStep.id)).length;
+  const pinnedCount = diffEntries.filter((d) =>
+    pinnedSet.has(currentSteps[d.slotIndex]?.id ?? d.updatedStep.id),
+  ).length;
 
   return (
     <section
       aria-label="Before and after roadmap comparison"
       className="space-y-4"
     >
-      {/* Diff Summary Bar */}
-      <div className="rounded-2xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50/80 via-white to-emerald-50/50 p-4 shadow-xs sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="space-y-1.5">
+      {/* Warm Highlighted Diff Summary Banner */}
+      <div className="rounded-[22px] border-2 border-[#4F46E5] bg-[#EEF2FF] p-4 shadow-[0_3px_0_#C7D2FE] sm:p-5">
+        <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#4F46E5] px-2.5 py-0.5 font-display text-[11px] font-extrabold text-white">
                 <GitCompareArrows className="h-3 w-3" />
                 Before &amp; After
               </span>
-              <span className="text-xs font-semibold text-slate-600">
+              <span className="text-xs font-bold text-[#57534E]">
                 {triggerLabel}
               </span>
             </div>
-            <p className="font-display text-sm font-bold text-slate-900 sm:text-base">
+            <p className="font-display text-base font-black text-[#1C1917] sm:text-lg">
               {summaryHeadline}
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+              <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#86EFAC] bg-[#ECFDF5] px-2.5 py-0.5 font-display text-[11px] font-extrabold text-[#166534]">
                 <Sparkles className="h-3 w-3" />
                 {newCount} New
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700">
-                <CheckCircle2 className="h-3 w-3 text-slate-500" />
+              <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#E8E2D9] bg-white px-2.5 py-0.5 font-display text-[11px] font-extrabold text-[#57534E]">
+                <CheckCircle2 className="h-3 w-3 text-[#78716C]" />
                 {keptCount} Kept
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+              <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#FCD34D] bg-[#FFFBEB] px-2.5 py-0.5 font-display text-[11px] font-extrabold text-[#92400E]">
                 <Lock className="h-3 w-3" />
                 {pinnedCount} Pinned
               </span>
               {profileChanges.map((change) => (
                 <span
                   key={change}
-                  className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700"
+                  className="rounded-full border-[1.5px] border-[#E8E2D9] bg-white px-2.5 py-0.5 font-display text-[11px] font-extrabold text-[#4F46E5]"
                 >
                   {change}
                 </span>
@@ -93,7 +95,7 @@ export function PlanDiffView({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="tactile-btn-secondary inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 font-display text-xs font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset to Start
@@ -102,23 +104,23 @@ export function PlanDiffView({
       </div>
 
       {/* Desktop Side-by-Side Slot-Aligned Comparison */}
-      <div className="hidden space-y-3 lg:block">
-        <div className="grid grid-cols-[1fr_28px_1fr] items-center gap-3 px-1">
+      <div className="hidden space-y-3.5 lg:block">
+        <div className="grid grid-cols-[1fr_36px_1fr] items-center gap-4 px-1">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <span className="font-display text-xs font-extrabold uppercase tracking-wider text-[#78716C]">
               Previous Plan
             </span>
-            <span className="text-[11px] font-medium text-slate-400">
+            <span className="text-[11px] font-medium text-[#78716C]">
               Read-only snapshot
             </span>
           </div>
           <div />
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-indigo-700">
-              Updated Plan
+            <span className="font-display text-xs font-extrabold uppercase tracking-wider text-[#4F46E5]">
+              Updated Plan (Live)
             </span>
-            <span className="text-[11px] font-medium text-slate-500">
-              Pin or skip live
+            <span className="text-[11px] font-medium text-[#57534E]">
+              Pin or skip anytime
             </span>
           </div>
         </div>
@@ -140,7 +142,7 @@ export function PlanDiffView({
           return (
             <div
               key={`${entry.slotIndex}-${entry.previousStep.id}`}
-              className="grid grid-cols-[1fr_28px_1fr] items-stretch gap-3"
+              className="grid grid-cols-[1fr_36px_1fr] items-stretch gap-4"
             >
               <StepCard
                 step={entry.previousStep}
@@ -152,13 +154,13 @@ export function PlanDiffView({
               <div className="flex items-center justify-center">
                 <span
                   aria-hidden="true"
-                  className={`flex h-7 w-7 items-center justify-center rounded-full border ${
+                  className={`flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] ${
                     wasChanged || wasSkippedAfterDiff
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-600'
-                      : 'border-slate-200 bg-slate-100 text-slate-400'
+                      ? 'border-[#86EFAC] bg-[#ECFDF5] text-[#16A34A]'
+                      : 'border-[#E8E2D9] bg-[#F3EFE8] text-[#78716C]'
                   }`}
                 >
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-4 w-4" />
                 </span>
               </div>
 
@@ -178,11 +180,11 @@ export function PlanDiffView({
       </div>
 
       {/* Mobile Tabbed / Stacked Comparison */}
-      <div className="space-y-3 lg:hidden">
+      <div className="space-y-3.5 lg:hidden">
         <div
           role="tablist"
           aria-label="Mobile comparison view"
-          className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1"
+          className="grid grid-cols-3 gap-1 rounded-[14px] border-[1.5px] border-[#E8E2D9] bg-[#F3EFE8] p-1"
         >
           {(
             [
@@ -199,10 +201,10 @@ export function PlanDiffView({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setMobileTab(tab.id)}
-                className={`rounded-lg px-2 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-[10px] px-2 py-2 font-display text-xs font-extrabold transition ${
                   active
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#4F46E5] shadow-[0_2px_0_#E8E2D9]'
+                    : 'text-[#57534E] hover:text-[#1C1917]'
                 }`}
               >
                 {tab.label}
@@ -230,7 +232,7 @@ export function PlanDiffView({
               return (
                 <div
                   key={`mobile-${entry.slotIndex}-${entry.previousStep.id}`}
-                  className="space-y-2 rounded-2xl border border-slate-200/80 bg-slate-100/60 p-3"
+                  className="space-y-2 rounded-[20px] border-[1.5px] border-[#E8E2D9] bg-white p-2.5 shadow-[0_2px_0_#E8E2D9]"
                 >
                   <StepCard
                     step={entry.previousStep}
@@ -242,10 +244,10 @@ export function PlanDiffView({
                   <div className="flex justify-center">
                     <span
                       aria-hidden="true"
-                      className={`inline-flex h-6 w-6 items-center justify-center rounded-full border ${
+                      className={`inline-flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] ${
                         wasChanged || wasSkippedAfterDiff
-                          ? 'border-emerald-200 bg-emerald-50 text-emerald-600'
-                          : 'border-slate-200 bg-white text-slate-400'
+                          ? 'border-[#86EFAC] bg-[#ECFDF5] text-[#16A34A]'
+                          : 'border-[#E8E2D9] bg-[#F3EFE8] text-[#78716C]'
                       }`}
                     >
                       <ArrowDown className="h-3.5 w-3.5" />
@@ -268,7 +270,7 @@ export function PlanDiffView({
         )}
 
         {mobileTab === 'updated' && (
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {diffEntries.map((entry) => {
               const liveStep = currentSteps[entry.slotIndex] ?? entry.updatedStep;
               const isPinnedLive = pinnedSet.has(liveStep.id);
@@ -300,7 +302,7 @@ export function PlanDiffView({
         )}
 
         {mobileTab === 'previous' && (
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {previousSteps.map((step, idx) => {
               const entry = diffEntries[idx];
               const status = entry?.previousStatus ?? 'Kept';
