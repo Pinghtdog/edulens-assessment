@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import {
   RotateCcw,
   Pin,
-  Sparkles,
   CheckCircle2,
   X,
-  Clock,
+  Lock,
 } from 'lucide-react';
 import { INITIAL_PROFILE, INITIAL_STEPS } from './data/mockData';
 import type {
@@ -42,26 +41,25 @@ function RoadmapSkeleton({ showDiffLayout }: { showDiffLayout: boolean }) {
         aria-label="Adapting your roadmap"
         className="space-y-4"
       >
-        <div className="study-card h-24 rounded-[22px] p-5">
-          <div className="skeleton-shimmer h-4 w-40 rounded-full" />
-          <div className="skeleton-shimmer mt-3 h-5 w-3/4 rounded-full" />
+        <div className="brutal-card h-24 p-5">
+          <div className="skeleton-shimmer h-4 w-36 rounded-[4px]" />
+          <div className="skeleton-shimmer mt-3 h-5 w-3/4 rounded-[4px]" />
         </div>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {[0, 1, 2].map((i) => (
-            <div key={`skel-pair-${i}`} className="contents">
-              <div className="study-card space-y-3 rounded-[20px] p-5">
-                <div className="skeleton-shimmer h-5 w-24 rounded-full" />
-                <div className="skeleton-shimmer h-5 w-4/5 rounded-full" />
-                <div className="skeleton-shimmer h-4 w-full rounded-full" />
-              </div>
-              <div className="study-card hidden space-y-3 rounded-[20px] p-5 lg:block">
-                <div className="skeleton-shimmer h-5 w-24 rounded-full" />
-                <div className="skeleton-shimmer h-5 w-4/5 rounded-full" />
-                <div className="skeleton-shimmer h-4 w-full rounded-full" />
-              </div>
+        {[0, 1, 2].map((i) => (
+          <div
+            key={`skel-track-${i}`}
+            className="grid grid-cols-[36px_minmax(0,1fr)] items-center gap-3.5"
+          >
+            <div className="flex justify-center">
+              <div className="skeleton-shimmer h-8 w-8 rounded-[4px] border-2 border-[#1A1A1A]/30" />
             </div>
-          ))}
-        </div>
+            <div className="brutal-card space-y-3 p-5">
+              <div className="skeleton-shimmer h-4 w-24 rounded-[4px]" />
+              <div className="skeleton-shimmer h-5 w-3/4 rounded-[4px]" />
+              <div className="skeleton-shimmer h-4 w-full rounded-[4px]" />
+            </div>
+          </div>
+        ))}
       </div>
     );
   }
@@ -71,17 +69,24 @@ function RoadmapSkeleton({ showDiffLayout }: { showDiffLayout: boolean }) {
       role="status"
       aria-live="polite"
       aria-label="Adapting your roadmap"
-      className="grid grid-cols-1 gap-4 md:grid-cols-3"
+      className="space-y-4"
     >
       {[0, 1, 2].map((i) => (
-        <div key={`skel-${i}`} className="study-card space-y-3 rounded-[20px] p-5">
-          <div className="flex items-center justify-between">
-            <div className="skeleton-shimmer h-5 w-20 rounded-full" />
-            <div className="skeleton-shimmer h-5 w-12 rounded-full" />
+        <div
+          key={`skel-${i}`}
+          className="grid grid-cols-[36px_minmax(0,1fr)] items-center gap-3.5"
+        >
+          <div className="flex justify-center">
+            <div className="skeleton-shimmer h-8 w-8 rounded-[4px] border-2 border-[#1A1A1A]/30" />
           </div>
-          <div className="skeleton-shimmer h-5 w-4/5 rounded-full" />
-          <div className="skeleton-shimmer h-4 w-full rounded-full" />
-          <div className="skeleton-shimmer h-4 w-2/3 rounded-full" />
+          <div className="brutal-card space-y-3 p-5">
+            <div className="flex items-center justify-between">
+              <div className="skeleton-shimmer h-4 w-20 rounded-[4px]" />
+              <div className="skeleton-shimmer h-4 w-12 rounded-[4px]" />
+            </div>
+            <div className="skeleton-shimmer h-5 w-4/5 rounded-[4px]" />
+            <div className="skeleton-shimmer h-4 w-full rounded-[4px]" />
+          </div>
         </div>
       ))}
     </div>
@@ -99,11 +104,13 @@ export default function App() {
   const [pinnedIds, setPinnedIds] = useState<string[]>([]);
   const [skippedHistoryIds, setSkippedHistoryIds] = useState<string[]>([]);
   const [lastUpdateMeta, setLastUpdateMeta] = useState<UpdateMeta | null>(null);
+  const [viewMode, setViewMode] = useState<'compare' | 'active'>('compare');
   const [isUpdating, setIsUpdating] = useState(false);
   const [skipNotice, setSkipNotice] = useState<string | null>(null);
   const [manuallySwappedIds, setManuallySwappedIds] = useState<string[]>([]);
 
   const timerRef = useRef<number | null>(null);
+  const roadmapSectionRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -112,6 +119,20 @@ export default function App() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (!diffEntries || !roadmapSectionRef.current) return;
+    const rect = roadmapSectionRef.current.getBoundingClientRect();
+    if (rect.top > window.innerHeight - 120) {
+      const prefersReducedMotion =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      roadmapSectionRef.current.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }
+  }, [diffEntries]);
 
   const totalPlannedHours = sumStepHours(currentSteps);
   const isOverBudget = totalPlannedHours > draftWeeklyHours;
@@ -154,6 +175,7 @@ export default function App() {
       setProfile(result.updatedProfile);
       setDraftWeeklyHours(result.updatedProfile.weeklyHours);
       setDiffEntries(result.diffEntries);
+      setViewMode('compare');
       setManuallySwappedIds([]);
       setLastUpdateMeta({
         triggerLabel: result.triggerLabel,
@@ -203,25 +225,33 @@ export default function App() {
     setPinnedIds([]);
     setSkippedHistoryIds([]);
     setLastUpdateMeta(null);
+    setViewMode('compare');
     setManuallySwappedIds([]);
     setSkipNotice(null);
     setIsUpdating(false);
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#1C1917]">
-      {/* Warm Tactile Top Navigation Bar */}
-      <header className="sticky top-0 z-20 border-b-2 border-[#E8E2D9] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <div className="bg-paper-dots min-h-screen text-[#1A1A1A]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[6px] focus:border-2 focus:border-[#1A1A1A] focus:bg-[#6BBF59] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:text-[#1A1A1A] focus:shadow-[3px_3px_0_#1A1A1A] focus:outline-none"
+      >
+        Skip to roadmap
+      </a>
+
+      {/* Scramble Sticky Top Navigation Bar */}
+      <header className="sticky top-0 z-20 border-b-2 border-[#1A1A1A] bg-[#F0EBDD]/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-[64px] max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             <div
               aria-hidden="true"
-              className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-[#4F46E5] shadow-[0_3px_0_#3730A3]"
+              className="flex h-8 w-8 items-center justify-center rounded-[6px] border-2 border-[#1A1A1A] bg-[#6BBF59] shadow-[2px_2px_0_#1A1A1A]"
             >
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
-                className="h-4.5 w-4.5 text-white"
+                className="h-4 w-4 text-[#1A1A1A]"
                 stroke="currentColor"
                 strokeWidth="2.6"
                 strokeLinecap="round"
@@ -231,42 +261,37 @@ export default function App() {
                 <path d="M16 16l4 4" />
               </svg>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="font-display text-xl font-black tracking-tight text-[#1C1917]">
+            <div className="flex items-center gap-2.5">
+              <span className="font-display text-xl font-bold tracking-tight text-[#1A1A1A]">
                 EduLens
               </span>
-              <span className="hidden rounded-full bg-[#EEF2FF] px-2.5 py-0.5 font-display text-[11px] font-extrabold text-[#4F46E5] sm:inline-block">
-                Study Roadmap
+              <span className="hidden font-mono text-[11px] font-bold uppercase tracking-wider text-[#45433C] sm:inline-block">
+                Adaptive Roadmap
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border-[1.5px] px-3 py-1 font-display text-xs font-extrabold tabular-nums ${
-                isOverBudget
-                  ? 'border-[#FCD34D] bg-[#FFFBEB] text-[#92400E]'
-                  : 'border-[#86EFAC] bg-[#ECFDF5] text-[#166534]'
-              }`}
-            >
-              <Clock
-                className={`h-3.5 w-3.5 ${
-                  isOverBudget ? 'text-[#D97706]' : 'text-[#16A34A]'
+            {/* Scramble-style Proof Pill */}
+            <div className="flex items-center gap-2 rounded-[6px] border-2 border-[#1A1A1A] bg-[#FAF8F1] px-2 py-1 shadow-[2px_2px_0_#1A1A1A]">
+              <span
+                className={`rounded-[3px] border border-[#1A1A1A] px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[#1A1A1A] ${
+                  isOverBudget ? 'bg-[#D98A2B]' : 'bg-[#6BBF59]'
                 }`}
-              />
-              <span className="hidden sm:inline">
-                {totalPlannedHours} / {draftWeeklyHours} hrs planned
+              >
+                {totalPlannedHours}/{draftWeeklyHours}h
               </span>
-              <span className="sm:hidden">
-                {draftWeeklyHours} hrs/wk
+              <span className="hidden font-mono text-[11px] font-bold uppercase tracking-wider text-[#1A1A1A] sm:inline">
+                {isOverBudget ? 'Over budget' : 'Planned'}
               </span>
-            </span>
+            </div>
 
             {hasModifications && (
               <button
                 type="button"
+                aria-label="Reset roadmap"
                 onClick={handleReset}
-                className="tactile-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-display text-xs font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
+                className="brutal-btn-sm inline-flex items-center gap-1.5 bg-[#FAF8F1] px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wide text-[#1A1A1A] hover:bg-[#ECE6D6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A1A1A]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Reset</span>
@@ -276,118 +301,215 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
-        <ProfileHeader
-          profile={profile}
-          baselineGoal={INITIAL_PROFILE.careerGoal}
-          draftWeeklyHours={draftWeeklyHours}
-          totalPlannedHours={totalPlannedHours}
-          isUpdating={isUpdating}
-          onDraftHoursChange={setDraftWeeklyHours}
-          onRebalanceForHours={(hours) =>
-            schedulePlanUpdate({ targetWeeklyHours: hours })
-          }
-        />
+      {/* Split Stationery Workspace */}
+      <main
+        id="main-content"
+        className="mx-auto max-w-[1360px] px-4 py-5 sm:px-6 sm:py-6"
+      >
+        <div role="status" aria-live="polite" className="sr-only">
+          {lastUpdateMeta && !isUpdating ? lastUpdateMeta.summaryHeadline : ''}
+        </div>
 
-        <LifeUpdateBox
-          isUpdating={isUpdating}
-          activeScenarioId={lastUpdateMeta?.scenarioId}
-          onTriggerScenario={(scenarioId) => schedulePlanUpdate({ scenarioId })}
-          onSubmitCustomNote={(customNote) => schedulePlanUpdate({ customNote })}
-        />
-
-        {/* Inline Skip Feedback Notice */}
-        {skipNotice && !isUpdating && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[#86EFAC] bg-[#ECFDF5] px-4 py-3 text-xs font-bold text-[#166534] shadow-[0_2px_0_#BBF7D0] sm:text-[13px]"
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start xl:grid-cols-[380px_minmax(0,1fr)]">
+          {/* Left Control Rail (scrolls naturally with the canvas to avoid a nested scrollbar) */}
+          <aside
+            aria-label="Profile and life updates"
+            className="space-y-4 lg:self-start"
           >
-            <span className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#16A34A]" />
-              {skipNotice}
-            </span>
-            <button
-              type="button"
-              aria-label="Dismiss swap notice"
-              onClick={() => setSkipNotice(null)}
-              className="rounded-lg p-1 text-[#166534] hover:bg-[#DCFCE7]"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        )}
+            <ProfileHeader
+              profile={profile}
+              baselineGoal={INITIAL_PROFILE.careerGoal}
+              draftWeeklyHours={draftWeeklyHours}
+              totalPlannedHours={totalPlannedHours}
+              isUpdating={isUpdating}
+              onDraftHoursChange={setDraftWeeklyHours}
+              onRebalanceForHours={(hours) =>
+                schedulePlanUpdate({ targetWeeklyHours: hours })
+              }
+            />
 
-        {/* Active Roadmap or Before/After Diff */}
-        {isUpdating ? (
-          <RoadmapSkeleton showDiffLayout />
-        ) : diffEntries && previousSteps && lastUpdateMeta ? (
-          <PlanDiffView
-            diffEntries={diffEntries}
-            previousSteps={previousSteps}
-            currentSteps={currentSteps}
-            pinnedIds={pinnedIds}
-            triggerLabel={lastUpdateMeta.triggerLabel}
-            summaryHeadline={lastUpdateMeta.summaryHeadline}
-            profileChanges={lastUpdateMeta.profileChanges}
-            onTogglePin={handleTogglePin}
-            onSkip={handleSkipStep}
-            onReset={handleReset}
-          />
-        ) : (
-          <section aria-label="Next 3 suggested study steps" className="space-y-4">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h2 className="font-display text-lg font-black text-[#1C1917] sm:text-xl">
-                  Your Next 3 Suggested Steps
-                </h2>
-                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#57534E] sm:text-sm">
-                  <Pin className="h-3.5 w-3.5 text-[#D97706]" />
-                  Pin your favorites so they stay locked when life updates happen.
-                </p>
+            <LifeUpdateBox
+              isUpdating={isUpdating}
+              activeScenarioId={lastUpdateMeta?.scenarioId}
+              onTriggerScenario={(scenarioId) => schedulePlanUpdate({ scenarioId })}
+              onSubmitCustomNote={(customNote) => schedulePlanUpdate({ customNote })}
+            />
+          </aside>
+
+          {/* Right Main Roadmap Canvas */}
+          <div className="min-w-0 space-y-5">
+            {/* Inline Skip Feedback Notice */}
+            {skipNotice && !isUpdating && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex items-center justify-between gap-3 rounded-[6px] border-2 border-[#1A1A1A] bg-[#E6F3E1] px-4 py-2.5 text-xs font-semibold text-[#1A1A1A] shadow-[3px_3px_0_#1A1A1A] sm:text-[13px]"
+              >
+                <span className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2C6B20]" />
+                  {skipNotice}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Dismiss swap notice"
+                  onClick={() => setSkipNotice(null)}
+                  className="rounded-[4px] border border-[#1A1A1A]/40 p-1 text-[#1A1A1A] hover:bg-[#6BBF59] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A1A1A]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
               </div>
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border-[1.5px] border-[#E8E2D9] bg-white px-3.5 py-1.5 font-display text-xs font-extrabold tabular-nums text-[#1C1917] shadow-[0_2px_0_#E8E2D9]">
-                <Sparkles className="h-3.5 w-3.5 text-[#4F46E5]" />
-                {totalPlannedHours} hrs this week
-              </span>
-            </div>
+            )}
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {currentSteps.map((step, index) => {
-                const isPinned = pinnedIds.includes(step.id);
-                const isSwappedIn = manuallySwappedIds.includes(step.id);
-                return (
-                  <StepCard
-                    key={step.id}
-                    step={step}
-                    slotIndex={index}
-                    status={isPinned ? 'Pinned' : isSwappedIn ? 'New' : 'Kept'}
-                    isPinned={isPinned}
-                    reason={
-                      isPinned
-                        ? 'Locked — this step stays unchanged during Life Updates.'
-                        : isSwappedIn
-                          ? 'Swapped in from backup suggestions to replace a skipped step.'
-                          : undefined
-                    }
-                    onTogglePin={handleTogglePin}
-                    onSkip={handleSkipStep}
-                  />
-                );
-              })}
+            <div ref={roadmapSectionRef} className="scroll-mt-20">
+              {isUpdating ? (
+                <RoadmapSkeleton showDiffLayout={diffEntries !== null} />
+              ) : diffEntries && previousSteps && lastUpdateMeta ? (
+                <PlanDiffView
+                  diffEntries={diffEntries}
+                  previousSteps={previousSteps}
+                  currentSteps={currentSteps}
+                  pinnedIds={pinnedIds}
+                  triggerLabel={lastUpdateMeta.triggerLabel}
+                  summaryHeadline={lastUpdateMeta.summaryHeadline}
+                  profileChanges={lastUpdateMeta.profileChanges}
+                  viewMode={viewMode}
+                  onViewModeChange={setViewMode}
+                  onTogglePin={handleTogglePin}
+                  onSkip={handleSkipStep}
+                  onReset={handleReset}
+                />
+              ) : (
+                <section
+                  aria-label="Next 3 suggested study steps"
+                  className="space-y-5"
+                >
+                  {/* Scramble Flush 3-Column Monospace Stats Strip */}
+                  <div className="grid grid-cols-3 divide-x-2 divide-[#1A1A1A] rounded-[6px] border-2 border-[#1A1A1A] bg-[#FAF8F1] shadow-[4px_4px_0_#1A1A1A]">
+                    <div className="px-3 py-3 sm:px-4">
+                      <p className="font-mono text-lg font-bold tabular-nums text-[#1A1A1A] sm:text-xl">
+                        {totalPlannedHours}h
+                      </p>
+                      <p className="mt-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#5E5B52]">
+                        Planned / wk
+                      </p>
+                    </div>
+                    <div className="px-3 py-3 sm:px-4">
+                      <p className="font-mono text-lg font-bold tabular-nums text-[#1A1A1A] sm:text-xl">
+                        {draftWeeklyHours}h
+                      </p>
+                      <p className="mt-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#5E5B52]">
+                        Budget / wk
+                      </p>
+                    </div>
+                    <div className="px-3 py-3 sm:px-4">
+                      <p className="font-mono text-lg font-bold tabular-nums text-[#1A1A1A] sm:text-xl">
+                        {pinnedIds.length}/3
+                      </p>
+                      <p className="mt-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#5E5B52]">
+                        Steps pinned
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Section Header with Scramble Dark Number Badge */}
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="rounded-[4px] bg-[#1A1A1A] px-2 py-0.5 font-mono text-xs font-bold text-[#FAF8F1]">
+                        01
+                      </span>
+                      <h2 className="font-display text-2xl font-bold tracking-tight text-[#1A1A1A]">
+                        Your next 3 study steps
+                      </h2>
+                    </div>
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-[#45433C] sm:text-sm">
+                      <Pin className="h-3.5 w-3.5 text-[#B8721F]" />
+                      Pin priorities so they stay locked when life updates happen.
+                    </p>
+                  </div>
+
+                  {/* Connected 3-Step Vertical Roadmap Track */}
+                  <div>
+                    {currentSteps.map((step, index) => {
+                      const isPinned = pinnedIds.includes(step.id);
+                      const isSwappedIn = manuallySwappedIds.includes(step.id);
+                      const isFirst = index === 0;
+                      const isLast = index === currentSteps.length - 1;
+
+                      return (
+                        <div
+                          key={step.id}
+                          className="grid grid-cols-[36px_minmax(0,1fr)] gap-3.5"
+                        >
+                          <div className="relative flex h-full w-9 items-center justify-center self-stretch">
+                            {!isFirst && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute bottom-1/2 left-1/2 top-0 w-[2px] -translate-x-1/2 bg-[#1A1A1A]"
+                              />
+                            )}
+                            {!isLast && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute bottom-0 left-1/2 top-1/2 w-[2px] -translate-x-1/2 bg-[#1A1A1A]"
+                              />
+                            )}
+                            <span
+                              aria-hidden="true"
+                              className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-[4px] border-2 border-[#1A1A1A] font-mono text-xs font-bold tabular-nums shadow-[2px_2px_0_#1A1A1A] ${
+                                isPinned
+                                  ? 'bg-[#D98A2B] text-[#1A1A1A]'
+                                  : isSwappedIn
+                                    ? 'bg-[#6BBF59] text-[#1A1A1A]'
+                                    : 'bg-[#1A1A1A] text-[#FAF8F1]'
+                              }`}
+                            >
+                              {isPinned ? (
+                                <Lock className="h-3.5 w-3.5" />
+                              ) : (
+                                `0${index + 1}`
+                              )}
+                            </span>
+                          </div>
+
+                          <div className={isLast ? '' : 'pb-4'}>
+                            <StepCard
+                              step={step}
+                              slotIndex={index}
+                              status={
+                                isPinned ? 'Pinned' : isSwappedIn ? 'New' : 'Kept'
+                              }
+                              hideStepBadge
+                              showStatusBadge={isPinned || isSwappedIn}
+                              isPinned={isPinned}
+                              reason={
+                                isPinned
+                                  ? 'Locked — this step stays unchanged during life updates.'
+                                  : isSwappedIn
+                                    ? 'Swapped in from backup suggestions to replace a skipped step.'
+                                    : undefined
+                              }
+                              onTogglePin={handleTogglePin}
+                              onSkip={handleSkipStep}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
             </div>
-          </section>
-        )}
+          </div>
+        </div>
       </main>
 
-      <footer className="mt-10 border-t-2 border-[#E8E2D9] bg-white/70">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-[#57534E] sm:flex-row sm:px-6">
+      <footer className="mt-10 border-t-2 border-[#1A1A1A] bg-[#F0EBDD]">
+        <div className="mx-auto flex max-w-[1360px] flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-[#45433C] sm:flex-row sm:px-6">
           <p className="font-medium">
-            EduLens Frontend Engineer Intern Assessment — designed in Figma &amp; built with React, TypeScript &amp; Tailwind CSS.
+            EduLens Frontend Engineer Intern Assessment, built with React, TypeScript, and Tailwind CSS.
           </p>
-          <p className="font-semibold text-[#78716C]">
-            Local deterministic mock engine · No backend or paid APIs
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#5E5B52]">
+            Local mock engine &middot; No backend
           </p>
         </div>
       </footer>

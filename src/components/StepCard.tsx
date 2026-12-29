@@ -16,6 +16,8 @@ interface StepCardProps {
   step: PlanStep;
   slotIndex: number;
   status: StepStatus;
+  showStatusBadge?: boolean;
+  hideStepBadge?: boolean;
   variant?: StepCardVariant;
   isPinned?: boolean;
   reason?: string;
@@ -24,27 +26,33 @@ interface StepCardProps {
   onSkip?: (stepId: string) => void;
 }
 
+const DIFFICULTY_DOT_CLASSES: Record<PlanStep['difficulty'], string> = {
+  beginner: 'bg-[#52A642]',
+  intermediate: 'bg-[#D98A2B]',
+  advanced: 'bg-[#1A1A1A]',
+};
+
 const STATUS_STYLES: Record<
   StepStatus,
   { badge: string; icon: typeof Pin; label: string }
 > = {
   Pinned: {
-    badge: 'border-[#FCD34D] bg-[#FFFBEB] text-[#92400E]',
+    badge: 'border-[#1A1A1A] bg-[#D98A2B] text-[#1A1A1A]',
     icon: Lock,
     label: 'Pinned',
   },
   New: {
-    badge: 'border-[#86EFAC] bg-[#ECFDF5] text-[#166534]',
+    badge: 'border-[#1A1A1A] bg-[#6BBF59] text-[#1A1A1A]',
     icon: Sparkles,
     label: 'New',
   },
   Kept: {
-    badge: 'border-[#E8E2D9] bg-[#F3EFE8] text-[#57534E]',
+    badge: 'border-[#1A1A1A] bg-[#ECE6D6] text-[#1A1A1A]',
     icon: CheckCircle2,
     label: 'Kept',
   },
   Replaced: {
-    badge: 'border-[#FECDD3] bg-[#FFF1F2] text-[#9F1239]',
+    badge: 'border-[#B8452F] bg-[#F8E6E2] text-[#9C3220]',
     icon: ArrowLeftRight,
     label: 'Replaced',
   },
@@ -54,6 +62,8 @@ export function StepCard({
   step,
   slotIndex,
   status,
+  showStatusBadge = true,
+  hideStepBadge = false,
   variant = 'active',
   isPinned = false,
   reason,
@@ -67,54 +77,53 @@ export function StepCard({
   const StatusIcon = statusMeta.icon;
 
   let containerClass =
-    'border-2 border-[#E8E2D9] bg-white shadow-[0_3px_0_#E8E2D9] hover:border-[#D6CDC0]';
+    'border-2 border-[#1A1A1A] bg-[#FAF8F1] shadow-[4px_4px_0_#1A1A1A]';
   if (isReplaced) {
     containerClass =
-      'border-2 border-dashed border-[#FECDD3] bg-[#F3EFE8] opacity-80';
+      'border-2 border-dashed border-[#B8452F] bg-[#ECE6D6]/75 opacity-85';
   } else if (variant === 'previous-kept') {
-    containerClass = 'border-[1.5px] border-[#E8E2D9] bg-[#F3EFE8]';
+    containerClass = 'border-2 border-[#1A1A1A]/40 bg-[#ECE6D6]/65';
   } else if (isPinned) {
     containerClass =
-      'border-2 border-[#FCD34D] bg-[#FFFBEB] shadow-[0_3px_0_#FDE68A]';
+      'border-2 border-[#1A1A1A] bg-[#FAECD6] shadow-[4px_4px_0_#1A1A1A]';
   } else if (status === 'New') {
     containerClass =
-      'border-2 border-[#86EFAC] bg-[#ECFDF5] shadow-[0_3px_0_#BBF7D0]';
+      'border-2 border-[#1A1A1A] bg-[#E6F3E1] shadow-[4px_4px_0_#1A1A1A]';
   }
 
   return (
     <article
-      className={`flex h-full flex-col justify-between rounded-[20px] transition-all duration-200 ${
-        compact ? 'p-3.5' : 'p-4 sm:p-5'
-      } ${containerClass}`}
+      className={`flex flex-col justify-between rounded-[6px] transition-[border-color,background-color,box-shadow,opacity] duration-150 ${
+        isReadOnlyPrevious ? '' : 'h-full'
+      } ${compact ? 'p-3.5' : 'p-4 sm:p-5'} ${containerClass}`}
     >
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         {/* Top Metadata Row */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <span className="inline-flex h-6 items-center justify-center rounded-full bg-white/90 px-2.5 font-display text-[11px] font-extrabold tabular-nums text-[#57534E] border border-[#E8E2D9]">
-              {compact ? `0${slotIndex + 1}` : `Step 0${slotIndex + 1}`}
-            </span>
-            <span
-              className={`inline-flex items-center gap-1 rounded-full border-[1.5px] px-2.5 py-0.5 font-display text-[11px] font-extrabold ${statusMeta.badge}`}
-            >
-              <StatusIcon className="h-3 w-3" />
-              {statusMeta.label}
-            </span>
-            {step.isAsyncMicro && !isReplaced && (
-              <span className="rounded-full bg-[#F5F3FF] px-2 py-0.5 font-display text-[11px] font-extrabold text-[#6D28D9]">
-                Async
+          <div className="flex flex-wrap items-center gap-1.5">
+            {!hideStepBadge && (
+              <span className="inline-flex h-6 items-center justify-center rounded-[4px] border border-[#1A1A1A] bg-[#1A1A1A] px-2 font-mono text-[10px] font-bold tabular-nums text-[#FAF8F1]">
+                {`0${slotIndex + 1}`}
+              </span>
+            )}
+            {showStatusBadge && (
+              <span
+                className={`inline-flex items-center gap-1 rounded-[4px] border-2 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${statusMeta.badge}`}
+              >
+                <StatusIcon className="h-3 w-3" />
+                {statusMeta.label}
               </span>
             )}
           </div>
 
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-display text-[11px] font-extrabold tabular-nums ${
+            className={`inline-flex items-center gap-1 rounded-[4px] border px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
               isReplaced
-                ? 'bg-white/80 text-[#78716C]'
-                : 'bg-[#F3EFE8] text-[#1C1917]'
+                ? 'border-[#1A1A1A]/25 bg-[#FAF8F1]/80 text-[#45433C]'
+                : 'border-[#1A1A1A]/35 bg-[#F0EBDD] text-[#1A1A1A]'
             }`}
           >
-            <Clock className="h-3 w-3 text-[#78716C]" />
+            <Clock className="h-3 w-3" />
             {step.estimatedHours} {step.estimatedHours === 1 ? 'hr' : 'hrs'}
           </span>
         </div>
@@ -122,91 +131,72 @@ export function StepCard({
         {/* Title & Description */}
         <div>
           <h3
-            className={`font-display text-[15px] font-extrabold leading-snug sm:text-base ${
+            className={`font-display font-bold leading-snug ${
+              compact ? 'text-sm' : 'text-base sm:text-[17px]'
+            } ${
               isReplaced
-                ? 'text-[#78716C] line-through decoration-[#E11D48]/70 decoration-2'
-                : 'text-[#1C1917]'
+                ? 'text-[#45433C] line-through decoration-[#B8452F] decoration-2'
+                : 'text-[#1A1A1A]'
             }`}
           >
             {step.title}
           </h3>
           {!compact && (
-            <p
-              className={`mt-1 text-xs leading-relaxed sm:text-[13px] ${
-                isReplaced ? 'text-[#78716C]' : 'text-[#57534E]'
-              }`}
-            >
+            <p className="mt-1 max-w-[68ch] text-[13px] leading-relaxed text-[#45433C]">
               {step.description}
             </p>
           )}
         </div>
 
-        {/* Category & Difficulty Pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        {/* Category Pill & Inline Difficulty */}
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
           <span
-            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+            className={`rounded-[4px] border-2 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
               isReplaced
-                ? 'bg-white/70 text-[#78716C]'
-                : 'bg-[#EEF2FF] text-[#4F46E5]'
+                ? 'border-[#1A1A1A]/30 bg-[#FAF8F1]/80 text-[#45433C]'
+                : 'border-[#1A1A1A] bg-[#FAF8F1] text-[#1A1A1A]'
             }`}
           >
             {step.category}
           </span>
-          <span
-            className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize ${
-              isReplaced
-                ? 'bg-white/60 text-[#78716C]'
-                : 'bg-white/80 text-[#78716C] border border-[#E8E2D9]/80'
-            }`}
-          >
-            {step.difficulty}
-          </span>
-        </div>
-
-        {/* 1-Line Reason Banner */}
-        {reason && !isReadOnlyPrevious && (
-          <div
-            className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-xs font-semibold leading-snug ${
-              isPinned
-                ? 'border-[#FCD34D] bg-white text-[#92400E]'
-                : status === 'New'
-                  ? 'border-[#86EFAC] bg-white text-[#166534]'
-                  : 'border-[#E8E2D9] bg-[#FAF8F5] text-[#57534E]'
-            }`}
-          >
-            <Sparkles
-              className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                isPinned
-                  ? 'text-[#D97706]'
-                  : status === 'New'
-                    ? 'text-[#16A34A]'
-                    : 'text-[#78716C]'
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold capitalize text-[#45433C]">
+            <span
+              aria-hidden="true"
+              className={`h-2 w-2 rounded-full border border-[#1A1A1A]/40 ${
+                isReplaced ? 'bg-[#78756A]' : DIFFICULTY_DOT_CLASSES[step.difficulty]
               }`}
             />
+            {step.difficulty}
+          </span>
+          {step.isAsyncMicro &&
+            step.category !== 'Async Micro-Task' &&
+            !isReplaced && (
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#2C6B20]">
+                Async
+              </span>
+            )}
+        </div>
+
+        {/* 1-Line Reason Callout */}
+        {reason && !isReadOnlyPrevious && (
+          <div className="flex items-start gap-2 rounded-[6px] border-2 border-[#1A1A1A]/25 bg-[#FAF8F1] px-3 py-2 text-xs font-medium leading-snug text-[#1A1A1A]">
+            <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1A1A1A]" />
             <span>{reason}</span>
           </div>
         )}
       </div>
 
-      {/* Tactile Interactive Controls */}
+      {/* Tactile Neo-Brutalist Controls */}
       {!isReadOnlyPrevious && onTogglePin && onSkip && (
-        <div
-          className={`mt-4 flex items-center justify-between gap-2 border-t-[1.5px] pt-3 ${
-            isPinned
-              ? 'border-[#FDE68A]'
-              : status === 'New'
-                ? 'border-[#BBF7D0]'
-                : 'border-[#F3EFE8]'
-          }`}
-        >
+        <div className="mt-3.5 flex items-center justify-between gap-2 border-t-2 border-[#1A1A1A]/15 pt-3">
           <button
             type="button"
             aria-pressed={isPinned}
             onClick={() => onTogglePin(step.id)}
-            className={`inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] px-3 py-1.5 font-display text-xs font-extrabold transition active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] ${
+            className={`brutal-btn-sm inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wide focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A1A1A] ${
               isPinned
-                ? 'border-[#FCD34D] bg-white text-[#92400E] shadow-[0_2px_0_#FCD34D] hover:bg-[#FEF3C7]'
-                : 'border-[#E8E2D9] bg-white text-[#57534E] shadow-[0_2px_0_#E8E2D9] hover:border-[#FCD34D] hover:bg-[#FFFBEB] hover:text-[#92400E]'
+                ? 'bg-[#D98A2B] text-[#1A1A1A] hover:bg-[#B8721F] hover:text-[#FAF8F1]'
+                : 'bg-[#FAF8F1] text-[#1A1A1A] hover:bg-[#FAECD6]'
             }`}
           >
             {isPinned ? (
@@ -227,7 +217,7 @@ export function StepCard({
             disabled={isPinned}
             title={isPinned ? 'Unpin step to skip' : 'Swap for a backup suggestion'}
             onClick={() => onSkip(step.id)}
-            className="inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-[#E8E2D9] bg-white px-3 py-1.5 font-display text-xs font-extrabold text-[#57534E] shadow-[0_2px_0_#E8E2D9] transition hover:border-[#D6CDC0] hover:bg-[#FAF8F5] hover:text-[#1C1917] active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none disabled:hover:border-[#E8E2D9] disabled:hover:bg-white disabled:hover:text-[#57534E] disabled:active:translate-y-0"
+            className="brutal-btn-sm inline-flex items-center gap-1.5 bg-[#FAF8F1] px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wide text-[#1A1A1A] hover:bg-[#ECE6D6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A1A1A] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
           >
             <SkipForward className="h-3.5 w-3.5" />
             Skip
